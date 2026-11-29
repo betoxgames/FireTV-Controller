@@ -21,8 +21,18 @@ private let warmRing = AngularGradient(stops: [
     .init(color: peach, location: 0.82), .init(color: gold, location: 1)
 ], center: .center, startAngle: .degrees(-135), endAngle: .degrees(225))
 
+private final class RemoteAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        true
+    }
+    func applicationWillTerminate(_ notification: Notification) {
+        AppADBServer.shared.stop()
+    }
+}
+
 @main
 struct FireTVRemoteApp: App {
+    @NSApplicationDelegateAdaptor(RemoteAppDelegate.self) private var appDelegate
     @StateObject private var remote = RemoteController()
 
     var body: some Scene {

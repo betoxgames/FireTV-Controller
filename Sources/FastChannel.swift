@@ -21,7 +21,8 @@ final class FastChannel {
         guard ADB.run(adb, ["-s", target, "push", helper.path, remotePath], timeout: 5).ok else { return nil }
         let channel = FastChannel(target: target)
         channel.process.executableURL = URL(fileURLWithPath: adb)
-        channel.process.arguments = ["-s", target, "shell", "-T", "CLASSPATH=\(remotePath):/system/framework/input.jar app_process /system/bin org.firetvcontroller.remote.FastRemote"]
+        guard let prefix = AppADBServer.shared.arguments(binary: adb) else { return nil }
+        channel.process.arguments = prefix + ["-s", target, "shell", "-T", "CLASSPATH=\(remotePath):/system/framework/input.jar app_process /system/bin org.firetvcontroller.remote.FastRemote"]
         channel.process.standardInput = channel.input
         channel.process.standardOutput = channel.output
         channel.process.standardError = channel.output

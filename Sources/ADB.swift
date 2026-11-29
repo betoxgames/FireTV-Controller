@@ -12,6 +12,56 @@ struct ADBResult {
     var ok: Bool { code == 0 }
 }
 
+/// A foreground ADB server private to this app. Explicit client host/port
+/// arguments prevent ADB from spawning a detached replacement daemon.
+final class AppADBServer {
+    static let shared = AppADBServer()
+    private let lock = NSLock()
+    private var server: Process?
+    private var port: Int?
+    private var stopped = false
+
+    func arguments(binary: String) -> [String]? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !stopped else { return nil }
+        if let server, server.isRunning, let port {
+            return ["-H", "127.0.0.1", "-P", String(port)]
+        }
+        for _ in 0..<3 {
+            let candidate = Int.random(in: 20000...60000)
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: binary)
+            process.arguments = ["-P", String(candidate), "server", "nodaemon"]
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            do { try process.run() } catch { continue }
+            Thread.sleep(forTimeInterval: 0.25)
+            guard process.isRunning else { continue }
+            server = process
+            port = candidate
+            return ["-H", "127.0.0.1", "-P", String(candidate)]
+        }
+        return nil
+    }
+
+    func stop() {
+        lock.lock()
+        stopped = true
+        let process = server
+        server = nil
+        port = nil
+        lock.unlock()
+        if let process, process.isRunning {
+            process.terminate()
+            for _ in 0..<25 {
+                if !process.isRunning { break }
+                Thread.sleep(forTimeInterval: 0.02)
+            }
+        }
+    }
+}
+
 struct ADB {
     enum PowerState: Equatable { case awake, asleep, unknown }
     enum WakeResult: Equatable { case awake, asleep, sent, failed }
@@ -112,7 +162,14 @@ struct ADB {
         let pipe = Pipe()
         let complete = DispatchSemaphore(value: 0)
         process.executableURL = URL(fileURLWithPath: binary)
-        process.arguments = args
+        if URL(fileURLWithPath: binary).lastPathComponent == "adb" {
+            guard let prefix = AppADBServer.shared.arguments(binary: binary) else {
+                return ADBResult(code: -1, output: "ADB no disponible")
+            }
+            process.arguments = prefix + args
+        } else {
+            process.arguments = args
+        }
         process.standardOutput = pipe
         process.standardError = pipe
         process.terminationHandler = { _ in complete.signal() }
