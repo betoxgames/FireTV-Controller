@@ -30,7 +30,7 @@ mkdir -p "$build/classes" "$build/dex" "$build/assets" "$(dirname "$output")"
 cp ../DeviceHelper/FastRemote.jar "$build/assets/"
 "$tools/aapt2" compile --dir app/src/main/res -o "$build/resources.zip"
 "$tools/aapt2" link -I "$platform" --manifest app/src/main/AndroidManifest.xml \
-    --min-sdk-version 26 --target-sdk-version 36 --version-code 1 --version-name 1.0.0 \
+    --min-sdk-version 26 --target-sdk-version 36 --version-code 2 --version-name 1.0.1 \
     -A "$build/assets" -o "$build/resources.apk" "$build/resources.zip"
 sources=(app/src/main/java/org/firetvcontroller/android/*.java)
 "${java_bin}javac" --release 8 -encoding UTF-8 -classpath "$platform" -d "$build/classes" "${sources[@]}"

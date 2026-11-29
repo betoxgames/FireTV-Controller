@@ -2,7 +2,7 @@
 
 ## Instalar y conectar
 
-1. En un teléfono con Android 8.0 o posterior, abre el [APK de Control remoto](https://github.com/betoxgames/FireTV-Controller/releases/download/android-v1.0.0/Control-Remoto-Android.apk) que descargaste y, si Android lo solicita, permite instalar aplicaciones desde el gestor de archivos o navegador que usaste. [Ayuda de Android](https://support.google.com/android/answer/9457058?hl=es)
+1. En un teléfono con Android 8.0 o posterior, abre el [APK de Control remoto](https://github.com/betoxgames/FireTV-Controller/releases/download/android-v1.0.1/Control-Remoto-Android.apk) que descargaste y, si Android lo solicita, permite instalar aplicaciones desde el gestor de archivos o navegador que usaste. [Ayuda de Android](https://support.google.com/android/answer/9457058?hl=es)
 2. Conecta el teléfono y el Fire TV a la misma red. En el Fire TV con Fire OS, activa **Depuración ADB** en **Configuración → Mi Fire TV → Opciones para desarrolladores**. Si ese menú está oculto, entra en **Acerca de**, selecciona el nombre del dispositivo y pulsa OK siete veces. La IPv4 aparece en **Acerca de → Red**. [Conexión ADB en Fire TV](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)
 3. Abre **Control remoto**, toca **Configurar**, escribe la IPv4 y deja el puerto **5555** salvo que uses otro. Toca **Conectar**. Con el mando físico, acepta el aviso de depuración que aparece en la TV. Puedes marcar **Permitir siempre** para conservar la autorización.
 4. Para escribir, abre un campo en la TV y toca **Escribir** en el teléfono. Los espacios, correcciones y borrados se aplican a lo que escribas en esa sesión. Pulsa **Terminar** o **Listo** en el teclado para volver al mando sin seleccionar nada en la TV.

@@ -31,6 +31,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Space;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -97,26 +98,26 @@ public final class MainActivity extends Activity implements RemoteController.Lis
             });
         }
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new ScrollView(this) {
+            @Override protected void onMeasure(int width, int height) {
+                int screenWidth = MeasureSpec.getSize(width);
+                int screenHeight = MeasureSpec.getSize(height);
+                int content = Math.min(dp(440), Math.max(0, screenWidth - dp(24)));
+                // Keep the pad circular and let short windows scroll when the controls need more room.
+                int diameter = Math.min(content, Math.max(dp(160), screenHeight - dp(293)));
+                remotePanel.getLayoutParams().width = content;
+                writingPanel.getLayoutParams().width = content;
+                pad.getLayoutParams().width = diameter;
+                pad.getLayoutParams().height = diameter;
+                if (remotePanel.getMinimumHeight() != screenHeight) remotePanel.setMinimumHeight(screenHeight);
+                super.onMeasure(width, height);
+            }
+        };
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        FrameLayout viewport = new FrameLayout(this) {
-            @Override protected void onMeasure(int width, int height) {
-                int screen = MeasureSpec.getSize(width);
-                int content = Math.min(dp(400), Math.max(dp(150), screen - dp(36)));
-                if (remotePanel != null && remotePanel.getLayoutParams().width != content) {
-                    remotePanel.getLayoutParams().width = content;
-                    writingPanel.getLayoutParams().width = content;
-                    int diameter = Math.min(dp(330), content);
-                    pad.getLayoutParams().width = diameter;
-                    pad.getLayoutParams().height = diameter;
-                }
-                super.onMeasure(width, height);
-            }
-        };
-        viewport.setPadding(0, dp(18), 0, dp(22));
+        FrameLayout viewport = new FrameLayout(this);
         viewport.setFocusableInTouchMode(true);
         GradientDrawable ambient = new GradientDrawable();
         ambient.setGradientType(GradientDrawable.RADIAL_GRADIENT);
@@ -126,18 +127,24 @@ public final class MainActivity extends Activity implements RemoteController.Lis
 
         remotePanel = column();
         writingPanel = column();
-        FrameLayout.LayoutParams remoteLayout = new FrameLayout.LayoutParams(dp(340), WRAP_CONTENT, Gravity.CENTER);
-        FrameLayout.LayoutParams writingLayout = new FrameLayout.LayoutParams(dp(340), WRAP_CONTENT, Gravity.CENTER);
+        writingPanel.setPadding(0, dp(18), 0, dp(22));
+        FrameLayout.LayoutParams remoteLayout = new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams writingLayout = new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER);
+        remoteSpace(12, 1.1f);
         remoteHeader();
+        remoteSpace(18, 2.2f);
         pad = new Neon.Pad(this, controller::key);
-        remotePanel.addView(pad, slot(dp(328), dp(328), 22));
+        remotePanel.addView(pad, slot(WRAP_CONTENT, WRAP_CONTENT, 0));
+        remoteSpace(18, 1.6f);
         addWritingButton();
+        remoteSpace(18, 1.4f);
         addShortcuts();
 
         notice = label("", 12, Neon.MUTED);
         notice.setGravity(Gravity.CENTER);
         notice.setVisibility(View.GONE);
         remotePanel.addView(notice, slot(MATCH_PARENT, WRAP_CONTENT, 16));
+        remoteSpace(22, .7f);
 
         addWritingEditor();
         writingPanel.setVisibility(View.GONE);
@@ -148,6 +155,10 @@ public final class MainActivity extends Activity implements RemoteController.Lis
         setContentView(root);
         viewport.requestFocus();
         status(RemoteController.State.UNCONFIGURED, -1);
+    }
+
+    private void remoteSpace(int minimum, float weight) {
+        remotePanel.addView(new Space(this), new LinearLayout.LayoutParams(1, dp(minimum), weight));
     }
 
     private void remoteHeader() {
@@ -180,7 +191,7 @@ public final class MainActivity extends Activity implements RemoteController.Lis
                 Neon.icon(this, Neon.KEYBOARD, Neon.AMBER, 24), null);
         write.setBackground(Neon.touch(this, Neon.ORANGE, Neon.capsule(this, 0xff13100f, 0xff67381e)));
         write.setOnClickListener(view -> beginWriting());
-        remotePanel.addView(write, slot(MATCH_PARENT, dp(56), 19));
+        remotePanel.addView(write, slot(MATCH_PARENT, dp(60), 0));
     }
 
     private void addShortcuts() {
@@ -189,7 +200,7 @@ public final class MainActivity extends Activity implements RemoteController.Lis
         back = shortcut(shortcuts, Neon.BACK, Neon.PEACH, "Atrás", RemoteSession.BACK);
         home = shortcut(shortcuts, Neon.HOME, Neon.AMBER, "Inicio", RemoteSession.HOME);
         menu = shortcut(shortcuts, Neon.MENU, Neon.ORANGE, "Menú", RemoteSession.MENU);
-        remotePanel.addView(shortcuts, slot(MATCH_PARENT, WRAP_CONTENT, 22));
+        remotePanel.addView(shortcuts, slot(MATCH_PARENT, WRAP_CONTENT, 0));
     }
 
     private Button shortcut(LinearLayout parent, int symbol, int tint, String text, int key) {
