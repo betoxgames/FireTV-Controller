@@ -1,13 +1,14 @@
 #!/bin/zsh
 set -euo pipefail
 source_dir="${0:A:h}"
-app_dir="${source_dir}/dist/ControlRemoto.app"
+repo_dir="${source_dir:h}"
+app_dir="${repo_dir}/dist/ControlRemoto.app"
 mkdir -p "$app_dir/Contents/MacOS" "$app_dir/Contents/Resources"
 cp "$source_dir/Info.plist" "$app_dir/Contents/Info.plist"
 swiftc -swift-version 5 -O -target "$(uname -m)-apple-macos13.0" \
     "$source_dir/Sources/ADB.swift" "$source_dir/Sources/FastChannel.swift" "$source_dir/Sources/FireTVRemote.swift" \
     -o "$app_dir/Contents/MacOS/FireTVRemote"
-cp "$source_dir/DeviceHelper/FastRemote.jar" "$app_dir/Contents/Resources/FastRemote.jar"
+cp "$repo_dir/DeviceHelper/FastRemote.jar" "$app_dir/Contents/Resources/FastRemote.jar"
 if [[ -f "$source_dir/AppIcon.icns" ]]; then
     cp "$source_dir/AppIcon.icns" "$app_dir/Contents/Resources/AppIcon.icns"
 fi
